@@ -1,0 +1,103 @@
+﻿# StayEasy.ai — Database Migrations
+
+Alembic manages all database schema changes for StayEasy.ai.
+
+## Baseline
+
+The initial migration `0f19e3607c5e_initial_schema.py` creates the full
+12-table schema. The existing populated development database at
+`data/database/stayeasy.db` has been stamped at this revision. From this
+point forward, all schema changes go through Alembic.
+
+## Commands — run from `C:\Users\newUser\Desktop\stayeasy.ai 2`
+
+Alembic is invoked as `python -m alembic` on this machine because the
+`alembic` CLI is not on PATH. Every command below assumes you are in
+the project root.
+
+### Create a migration
+
+    python -m alembic revision --autogenerate -m "short description"
+
+Autogenerate compares `Base.metadata` to the live DB and emits the diff.
+**Always open and review the generated file in `migrations/versions/`
+before applying it.** Autogenerate does not always detect:
+
+- Column type changes that differ only by dialect affinity
+- Constraint renames
+- Server defaults that differ semantically
+- Column order changes (SQLite cannot alter order without batch mode)
+
+### Inspect a migration before applying
+
+    type migrations\versions\<hash>_<description>.py
+
+### Apply all pending migrations
+
+    python -m alembic upgrade head
+
+### Apply only the next migration
+
+    python -m alembic upgrade +1
+
+### Roll back the most recent migration
+
+    python -m alembic downgrade -1
+
+Use with care on any non-disposable DB. SQLite's limited ALTER support
+means some changes require the database file to be rebuilt — always
+back up first.
+
+### See the current revision
+
+    python -m alembic current
+
+### See full migration history
+
+    python -m alembic history
+
+### Confirm the live DB is in sync with the migration chain
+
+    python -m alembic check
+
+Exit code 0 = clean. Exit code 1 = drift; inspect and fix.
+
+## Backing up the SQLite database before any migration
+
+    $ts = Get-Date -Format "yyyyMMdd-HHmmss"
+    Copy-Item "data\database\stayeasy.db" "data\database\stayeasy.db.bak.$ts"
+    "backed up: data\database\stayeasy.db.bak.$ts"
+
+Restore if a migration fails:
+
+    Copy-Item "data\database\stayeasy.db.bak.<timestamp>" "data\database\stayeasy.db" -Force
+
+## Initializing a brand-new database
+
+    python -m alembic upgrade head
+
+This creates all 12 tables plus `alembic_version`. No manual
+`create_all()` is needed.
+
+## Handling an existing populated database
+
+If bringing an un-stamped existing DB into Alembic management:
+
+1. Audit the DB schema against a fresh `alembic upgrade head` on a temp DB
+2. If schemas match (modulo cosmetic column-order differences), stamp:
+       python -m alembic stamp head
+   This only inserts the version row; no schema change, no data change.
+3. If schemas differ, do not stamp — reconcile manually first, then stamp.
+
+## Configuration notes
+
+- `alembic.ini` — config lives at project root. The `sqlalchemy.url`
+  placeholder is deliberately commented out because `migrations/env.py`
+  reads the actual URL from `backend.app.config.settings.database_url`,
+  which honours the `DATABASE_URL` environment variable.
+- `migrations/env.py` — imports all 12 models explicitly. This is
+  required because `backend/app/database/models/__init__.py` exports
+  only 5 of the 12 models; the other 7 register only through the router
+  import chain. Do not replace the explicit imports with `import *`.
+- Batch mode (`render_as_batch=True`) is enabled so future ALTER TABLE
+  operations work on SQLite.

@@ -1,0 +1,34 @@
+# Render.com deployment blueprint for StayEasy.ai backend
+services:
+  - type: web
+    name: stayeasy-api
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: CORS_ORIGINS
+        value: '["https://REPLACE-WITH-FRONTEND-URL"]'
+      - key: DATABASE_URL
+        sync: false
+      - key: AI_ENABLED
+        value: "false"
+      - key: AI_PROVIDER
+        value: openrouter
+      - key: AI_MODEL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: EMBEDDING_API_KEY
+        sync: false

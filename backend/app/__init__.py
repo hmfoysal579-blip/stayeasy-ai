@@ -1,0 +1,1 @@
+"""StayEasy.ai application package."""

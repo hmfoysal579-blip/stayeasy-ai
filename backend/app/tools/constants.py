@@ -1,0 +1,7 @@
+﻿"""Phase 7.2 — Centralized execution limits for the tool pipeline."""
+
+MAX_TOOL_ITERATIONS = 5
+MAX_TOOL_CALLS_PER_TURN = 5
+MAX_TOOL_RESULT_CHARS = 8000
+TOOL_EXECUTION_TIMEOUT_SECONDS = 8.0
+TOTAL_TOOL_TIME_LIMIT_SECONDS = 20.0

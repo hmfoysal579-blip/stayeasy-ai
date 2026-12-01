@@ -1,0 +1,87 @@
+﻿# --- Secrets & environment ---
+.env
+.env.*
+!.env.example
+*.bak
+*.bak.*
+*.tmp
+secrets/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+ENV/
+
+# --- Node / Vite ---
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Database files ---
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+data/database/
+data/documents/
+
+# --- Logs ---
+*.log
+logs/
+
+# --- IDE / OS ---
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Preview state ---
+scripts/preview/.state.json
+scripts/preview/logs/
+
+# --- Phase backups (generated locally, not source) ---
+*.bak.phase*
+*.bak.fix*
+*.bak.refactor*
+*.bak.*
+!.env.production.example
+
+# --- Debug artifacts (Step 11.3 cleanup) ---
+*.broken-*
+*.corrupted-*
+backups/
+phase-*.txt
+_11_*_inspect.txt
+inspect-part*.txt
+preview-inspect.txt
+all_backend_code.txt
+None
+migrate_hotel_id.py

@@ -1,0 +1,54 @@
+﻿# Secrets and environment (never ship in image)
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Git and IDE
+.git
+.gitignore
+.vscode
+.idea
+*.swp
+.DS_Store
+Thumbs.db
+
+# Python cache and envs
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.coverage
+htmlcov
+.venv
+venv
+ENV
+
+# Tests (not needed in prod image)
+backend/tests
+
+# Database files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+data/database/
+data/documents/
+
+# Backups
+*.bak
+*.bak.*
+*.bak.phase*
+*.bak.fix*
+*.bak.refactor*
+*.bak.step*
+
+# Frontend (separate deploy)
+frontend
+node_modules
+
+# Local scripts and docs
+scripts/
+docs/
+*.log
+logs/
