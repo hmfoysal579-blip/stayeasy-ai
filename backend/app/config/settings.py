@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+﻿from pydantic_settings import BaseSettings
 from pydantic import Field, AliasChoices, SecretStr, field_validator
 from functools import lru_cache
 import logging
@@ -109,6 +109,14 @@ class Settings(BaseSettings):
 
     # CORS
     cors_origins: list = Field(default=["http://localhost:3000", "http://localhost:5173"], env="CORS_ORIGINS")
+
+    @field_validator("cors_origins")
+    @classmethod
+    def _normalize_cors_origins(cls, v):
+        """Normalize CORS origins: strip whitespace and trailing slashes."""
+        if not isinstance(v, list):
+            return v
+        return [str(o).strip().rstrip("/") for o in v if str(o).strip()]
 
     class Config:
         env_file = ".env"
