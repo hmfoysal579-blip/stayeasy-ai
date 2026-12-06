@@ -1,12 +1,16 @@
-"""StayEasy.ai FastAPI application entry point."""
+﻿"""StayEasy.ai FastAPI application entry point."""
 
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from backend.app.config.settings import get_settings
 from backend.app.api import api_router
 from backend.app.middleware import SecurityHeadersMiddleware
+from sqlalchemy import text
+
+logger = logging.getLogger(__name__)
 
 # ============================================================================
 # LOGGING & PRODUCTION VALIDATION (Step 11.1)
@@ -98,8 +102,34 @@ async def health():
     return {"status": "ok"}
 
 
+@app.get("/ready", tags=["Health"])
+async def ready():
+    """Readiness check."""
+    from backend.app.database.session import SessionLocal
+    try:
+        db = SessionLocal()
+        try:
+            db.execute(text("SELECT 1"))
+        finally:
+            db.close()
+    except Exception:
+        logger.exception("Readiness check failed: database unreachable")
+        return JSONResponse(status_code=503, content={"status": "unhealthy", "db": "unreachable"})
+    return {"status": "ok", "db": "ok"}
+
+
 # ============================================================================
 # INCLUDE ROUTERS
 # ============================================================================
+
+# ============================================================================
+# GLOBAL EXCEPTION HANDLER (Step 11.5)
+# ============================================================================
+
+@app.exception_handler(Exception)
+async def _unhandled_exception_handler(request: Request, exc: Exception):
+    logger.exception("Unhandled exception on %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+
 
 app.include_router(api_router)

@@ -85,3 +85,6 @@ preview-inspect.txt
 all_backend_code.txt
 None
 migrate_hotel_id.py
+
+# Step 11.5 - local backups (never committed)
+.env.production
