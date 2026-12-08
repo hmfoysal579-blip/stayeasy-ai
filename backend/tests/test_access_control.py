@@ -354,7 +354,7 @@ class TestUserManagementHotelScope:
         assert r.json()["hotel_id"] == h1  # preserved
         assert r.json()["email"] == "new3@test.com"
 
-    def test_update_user_explicit_null_clears_scope(self, headers_admin):
+    def test_update_admin_explicit_null_clears_scope(self, headers_admin):
         h1 = _make_hotel(headers_admin, "UM004", "Hotel Scope")
         c = client.post(
             "/api/users",
@@ -363,7 +363,7 @@ class TestUserManagementHotelScope:
                 "email": "scoped_user4@test.com",
                 "password": "Password123!",
                 "full_name": "Scoped User",
-                "role": "reception",
+                "role": "admin",
                 "hotel_id": h1,
             },
             headers=headers_admin,

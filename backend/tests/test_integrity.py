@@ -104,7 +104,9 @@ class TestListUsers:
 
 class TestDeleteUser:
     def test_delete_user_deactivates(self, headers_admin, db_session):
-        c = _create_user_via_api(headers_admin, "to_delete", role="guest")
+        # Step 11.6: non-admin users must be hotel-scoped. Create a hotel first.
+        h1 = _make_hotel(headers_admin, "DELH01", "Hotel for Delete Test")
+        c = _create_user_via_api(headers_admin, "to_delete", role="guest", hotel_id=h1)
         assert c.status_code == 201, c.text
         uid = c.json()["id"]
 

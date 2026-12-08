@@ -1,4 +1,4 @@
-"""User management API endpoints."""
+﻿"""User management API endpoints."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -120,8 +120,11 @@ async def list_users(
         403: If user lacks user.view permission
     """
     
-    # Fetch all users from database
-    users = db.query(User).all()
+    # Fetch users (scoped callers only see their hotel)
+    query = db.query(User)
+    if current_user.hotel_id is not None:
+        query = query.filter(User.hotel_id == current_user.hotel_id)
+    users = query.all()
     
     # Convert to response schema
     user_responses = [user_to_response(user) for user in users]
@@ -163,8 +166,11 @@ async def get_user(
         404: If the user does not exist
     """
     
-    # Query for the user
-    user = db.query(User).filter(User.id == user_id).first()
+    # Query for the user (scoped callers only see their hotel)
+    query = db.query(User).filter(User.id == user_id)
+    if current_user.hotel_id is not None:
+        query = query.filter(User.hotel_id == current_user.hotel_id)
+    user = query.first()
     
     # Check if user exists
     if not user:
@@ -222,6 +228,14 @@ async def create_user(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid role. Must be one of: {', '.join(ALL_ROLES)}"
+        )
+    
+    # SECURITY: only admin may be globally scoped (hotel_id=None).
+    # A non-admin with hotel_id=None would see every hotel's data.
+    if user_data.hotel_id is None and user_data.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Non-admin users must be assigned to a hotel (hotel_id cannot be null)",
         )
     
     # Check username uniqueness
@@ -322,8 +336,11 @@ async def update_user(
         409: If email already exists
     """
     
-    # Fetch the user to update
-    user = db.query(User).filter(User.id == user_id).first()
+    # Fetch the user to update (scoped callers only see their hotel)
+    query = db.query(User).filter(User.id == user_id)
+    if current_user.hotel_id is not None:
+        query = query.filter(User.hotel_id == current_user.hotel_id)
+    user = query.first()
     
     if not user:
         raise HTTPException(
@@ -372,6 +389,15 @@ async def update_user(
     # Validate hotel scope if the client explicitly set it to a non-null value
     if "hotel_id" in user_data.model_fields_set and user_data.hotel_id is not None:
         _validate_hotel_scope(db, user_data.hotel_id)
+    
+    # SECURITY: only admin may remain/have null hotel_id (global scope)
+    if "hotel_id" in user_data.model_fields_set and user_data.hotel_id is None:
+        resulting_role = user_data.role if user_data.role is not None else user.role
+        if resulting_role != "admin":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Only admin role may have a null hotel_id (global scope)",
+            )
     
     # ========================================================================
     # UPDATE FIELDS
@@ -437,8 +463,11 @@ async def deactivate_user(
         404: If the user does not exist
     """
     
-    # Fetch the user to deactivate
-    user = db.query(User).filter(User.id == user_id).first()
+    # Fetch the user to deactivate (scoped callers only see their hotel)
+    query = db.query(User).filter(User.id == user_id)
+    if current_user.hotel_id is not None:
+        query = query.filter(User.hotel_id == current_user.hotel_id)
+    user = query.first()
     
     if not user:
         raise HTTPException(
